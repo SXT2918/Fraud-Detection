@@ -49,18 +49,28 @@ Card fraud costs the global banking industry over $30 billion annually. Detectin
 
 | Model | Precision | Recall | F1 | AUC-ROC | PR-AUC |
 |---|---|---|---|---|---|
-| Logistic Regression | — | — | — | — | — |
-| Random Forest | — | — | — | — | — |
+| Logistic Regression | 0.056 | 0.918 | 0.105 | 0.971 | 0.728 |
+| **Random Forest** | **0.820** | **0.837** | **0.828** | **0.965** | **0.870** |
 
-*(Run `notebooks/03_models.ipynb` to generate results)*
+Logistic Regression catches nearly all fraud (91.8% recall) but floods analysts with false positives — 94% of its fraud flags are wrong. Random Forest achieves a much better balance: 82% of flags are real fraud, catching 83.7% of cases overall.
+
+**Top predictive features (Random Forest):** V14 (21.3%), V4 (11.1%), V10 (10.6%), V17 (8.7%), V12 (7.7%)
 
 ---
 
 ## Business Impact
 
-At 95% precision: the model flags high-confidence fraud cases while keeping false alarms low. At an average fraud loss of $122.21 per transaction, even catching 80% of fraud on a dataset this size prevents thousands of dollars in daily losses — with minimal friction for legitimate cardholders.
+At a **95% precision threshold** on the held-out test set (56,962 transactions):
 
-*(Exact figures generated in `03_models.ipynb` Cell 7)*
+| | Value |
+|---|---|
+| Transactions flagged | 80 |
+| True fraud caught | 76 (77.6% recall) |
+| False alarms | 4 |
+| Fraud missed | 22 |
+| **Estimated loss prevented** | **$9,287.96** |
+
+At 95% precision, the model blocks 19 legitimate cards for every 1 fraud case missed — an acceptable tradeoff for a bank that prioritizes customer experience. Lowering the threshold to 80% precision catches more fraud at the cost of more false alarms.
 
 ---
 
