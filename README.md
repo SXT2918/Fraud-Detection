@@ -50,27 +50,28 @@ Card fraud costs the global banking industry over $30 billion annually. Detectin
 | Model | Precision | Recall | F1 | AUC-ROC | PR-AUC |
 |---|---|---|---|---|---|
 | Logistic Regression | 0.056 | 0.918 | 0.105 | 0.971 | 0.728 |
-| **Random Forest** | **0.820** | **0.837** | **0.828** | **0.965** | **0.870** |
+| Random Forest (tuned) | **0.842** | 0.816 | 0.829 | 0.967 | 0.870 |
+| **XGBoost** | 0.697 | 0.867 | 0.773 | **0.979** | **0.871** |
 
-Logistic Regression catches nearly all fraud (91.8% recall) but floods analysts with false positives — 94% of its fraud flags are wrong. Random Forest achieves a much better balance: 82% of flags are real fraud, catching 83.7% of cases overall.
+Logistic Regression catches nearly all fraud (91.8% recall) but floods analysts with false positives — 94% of its fraud flags are wrong. Random Forest achieves the best precision (84.2%) — 5 out of 6 flagged transactions are genuine fraud. XGBoost leads on AUC-ROC and PR-AUC, making it the strongest overall ranker.
 
-**Top predictive features (Random Forest):** V14 (21.3%), V4 (11.1%), V10 (10.6%), V17 (8.7%), V12 (7.7%)
+**Top predictive features:** V14, V4, V10, V17, V12 — consistent across both tree models
 
 ---
 
 ## Business Impact
 
-At a **95% precision threshold** on the held-out test set (56,962 transactions):
+At a **95% precision threshold** on the held-out test set (56,962 transactions, XGBoost):
 
 | | Value |
 |---|---|
-| Transactions flagged | 80 |
-| True fraud caught | 76 (77.6% recall) |
+| Transactions flagged | 82 |
+| True fraud caught | 78 (79.6% recall) |
 | False alarms | 4 |
-| Fraud missed | 22 |
-| **Estimated loss prevented** | **$9,287.96** |
+| Fraud missed | 20 |
+| **Estimated loss prevented** | **$9,532.38** |
 
-At 95% precision, the model blocks 19 legitimate cards for every 1 fraud case missed — an acceptable tradeoff for a bank that prioritizes customer experience. Lowering the threshold to 80% precision catches more fraud at the cost of more false alarms.
+At 95% precision the model blocks only 4 legitimate cards to catch 78 fraud cases — a 19.5:1 true-positive ratio. Lowering the threshold to 80% precision catches more fraud at the cost of more false alarms; the Precision-Recall curve in `03_models.ipynb` shows the full tradeoff.
 
 ---
 
