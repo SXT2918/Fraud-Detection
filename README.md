@@ -77,7 +77,7 @@ At 95% precision the model blocks only 4 legitimate cards to catch 78 fraud case
 
 ## Dashboard
 
-[View on Tableau Public →](https://public.tableau.com) *(link added after Phase 5)*
+[View on Tableau Public →](https://public.tableau.com/app/profile/cindy.shi8118/viz/FraudDetection_17795989948530/Dashboard1)
 
 ---
 
