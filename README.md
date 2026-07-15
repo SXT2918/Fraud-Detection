@@ -24,8 +24,8 @@ Card fraud costs the global banking industry over $30 billion annually. Detectin
 
 ## Key Findings (SQL + EDA)
 
-- **Fraud peaks at 2am–4am** — 2am has a 1.71% fraud rate vs. 0.17% average; consistent with automated card-testing attacks when human review is minimal
-- **13.8% of fraud transactions are under $1.00** — a known card-testing pattern where fraudsters verify stolen cards with micro-charges before making large purchases
+- **Fraud clusters in one elapsed-time window** — the corresponding bucket has a 1.71% fraud rate vs. 0.17% overall; because `Time` is anonymized elapsed time, this is not evidence of a universal local-time pattern
+- **13.8% of fraud transactions are under $1.00** — consistent with, but not proof of, card-testing behavior
 - **Average fraud amount: $122.21** vs. $88.29 for legitimate — fraudsters target higher-value transactions once a card is confirmed active
 - **V14, V10, V12** are the strongest fraud signal features in the PCA space (confirmed by both correlation analysis and Random Forest feature importance)
 
@@ -69,9 +69,22 @@ At a **95% precision threshold** on the held-out test set (56,962 transactions, 
 | True fraud caught | 78 (79.6% recall) |
 | False alarms | 4 |
 | Fraud missed | 20 |
-| **Estimated loss prevented** | **$9,532.38** |
+| **Detected transaction-value exposure** | **$9,532.38** |
 
-At 95% precision the model blocks only 4 legitimate cards to catch 78 fraud cases — a 19.5:1 true-positive ratio. Lowering the threshold to 80% precision catches more fraud at the cost of more false alarms; the Precision-Recall curve in `03_models.ipynb` shows the full tradeoff.
+At 95% precision the model flags 4 legitimate transactions while identifying 78 fraud
+cases — a 19.5:1 true-positive ratio. The dollar figure is the amount associated with
+detected fraud in this sample; it is an exposure proxy, not verified prevented loss.
+Lowering the threshold to 80% precision catches more fraud at the cost of more false
+alarms; the Precision-Recall curve in `03_models.ipynb` shows the full tradeoff.
+
+## Methodology and limitations
+
+- Data is split before scaling; the scaler is fitted on training data only.
+- SMOTE is applied only to the training partition.
+- `Time` is elapsed dataset time, not verified local clock time, so hourly patterns are
+  exploratory rather than claims about universal customer behavior.
+- The two-day anonymized dataset cannot demonstrate performance under temporal drift.
+- See [MODEL_CARD.md](MODEL_CARD.md) for intended use and production limitations.
 
 ---
 
@@ -88,7 +101,7 @@ At 95% precision the model blocks only 4 legitimate cards to catch 78 fraud case
 git clone https://github.com/SXT2918/fraud-detection.git
 cd fraud-detection
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
 # 2. Download dataset
 # Go to kaggle.com/datasets/mlg-ulb/creditcardfraud
